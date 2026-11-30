@@ -394,7 +394,7 @@ async function out(){if(PV)return toast('Na prévia não há conta. Use o site p
 [kD(),kX(),kA(),kE(),kW()].forEach(k=>localStorage.removeItem(k));W={};UID=null;EM='';EV=null;dirty=0;closeM();mode='in';await sb.auth.signOut().catch(()=>{});auth()}
 const TON=['','🏻','🏼','🏽','🏾','🏿'],GEN=['','\u200D\u2640\uFE0F','\u200D\u2642\uFE0F'],skin=h=>{const c=(D&&D.cfg)||{},t=TON[c.sk||0],g=GEN[c.sg||0];return t||g?h.replace(/(\u{1F646}|\u{1F3C3})(?![\u{1F3FB}-\u{1F3FF}\u200C\u200D])/gu,'$1'+t+g):h};
 const avS=()=>D.cfg.av>=0?'background:#e6e2d3;overflow:hidden':D.cfg.photo?`background-image:url(${D.cfg.photo})`:'',avT=()=>D.cfg.av>=0?avSvg(D.cfg.av):D.cfg.photo?'':esc((D.cfg.nick||U)[0].toUpperCase());
-const FR=['Um passo de cada vez.','Termine uma coisinha e o resto fica mais leve.','Ficou algo para trás? Tudo bem.','Seu ritmo também é ritmo.','Respira. Você está indo bem.','Feito é melhor que perfeito.','Hoje pode ser mais leve.','Você não precisa dar conta de tudo hoje.','Cuidar de você também é tarefa.','Pausa também é progresso.','Um copo d’água já conta.','Devagar também chega.'],VER='0.53';
+const FR=['Um passo de cada vez.','Termine uma coisinha e o resto fica mais leve.','Ficou algo para trás? Tudo bem.','Seu ritmo também é ritmo.','Respira. Você está indo bem.','Feito é melhor que perfeito.','Hoje pode ser mais leve.','Você não precisa dar conta de tudo hoje.','Cuidar de você também é tarefa.','Pausa também é progresso.','Um copo d’água já conta.','Devagar também chega.'],VER='0.54';
 const hdr=t=>{const n=new Date();return`<div class="hd"><div><div class="gr">${n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</div><h1>${t}</h1><div class="frs">${FR[(Math.floor(Date.now()/864e5)+Math.max(0,'thcds'.indexOf(tab)))%FR.length]}</div></div>${lvOn()?`<button class="lvb ${tab=='l'?'on':''}" onclick="${tab=='l'?'go2(lvVolta)':'lvAbre()'}" aria-label="Livros">${tab=='l'?'×':'📚'}</button>`:''}<button class="av" style="${avS()}" onclick="prof()" aria-label="Perfil">${avT()}</button></div>`};
 const V={l:['Livros',livrosV],t:['Tarefas',tasksV],h:['Saúde',healthV],c:['Agenda',calV],d:['Meu Diário',diaryV],s:['Estatísticas',statsV]};
 function nvH(){const n=$('#nav');if(!n||!n.firstChild)return;document.documentElement.style.setProperty('--navH',n.offsetHeight+'px')}
@@ -559,7 +559,7 @@ if(sel>T)return tit+`<p class="sm">Este dia ainda não chegou. Quando chegar, vo
 return tit+`<p class="sm">${sel==T?'Marque aqui como está sendo o seu dia.':'Toque para revisar o que aconteceu neste dia.'}</p>
 <div class="evh">Humor</div><div class="moods">${MO.map((e,i)=>`<button class="mo ${s.mood==i+1?'on':''}" onclick="rvM(${i+1})" aria-label="Humor ${i+1}">${e}</button>`).join('')}</div>
 <div class="evh">Água</div><div class="mr"><button class="rb" onclick="rvW(-1)" aria-label="Menos água">−</button><b style="font-size:17px">${s.w}/${g} copos</b><button class="rb" onclick="rvW(1)" aria-label="Mais água">+</button></div>
-<div class="evh">Refeições</div><div class="mls">${MS.map(([e,n],i)=>`<div class="row mr" style="gap:14px;justify-content:flex-start">${ck(s.ml[i],`rvR(${i})`)}<span style="font-size:14px;font-weight:500">${e} ${n}</span></div>`).join('')}</div>
+<div class="evh">Refeições</div><div class="mls">${MS.map(([e,n],i)=>`<div class="row mr" style="gap:14px;justify-content:flex-start">${ck(s.ml[i],`rvR(${i})`)}<span style="font-size:14px;font-weight:500">${e} ${n}</span></div>`).join('')}</div>${HRT?refL(sel):''}
 ${Q.length?`<div class="evh">Remédios</div>${Q.map((x,i)=>`<div class="mr"><div>${esc(x.m.n)}${x.h?`<div class="sm">${x.h}</div>`:''}</div>${ck(s.md[x.k],`rvD(${i})`,0,x.m.f)}</div>`).join('')}`:''}
 <div class="evh">Remédios pontuais</div>${mpV(sel)}
 ${H.length?`<div class="evh">Reposição hormonal</div>${H.map(h=>`<div class="mr"><div>${esc(h.n)}${h.h?`<div class="sm">${h.h}</div>`:''}</div>${ck((s.hr||{})[h.id],`rvH(${h.id})`,0,h.f)}</div>`).join('')}`:''}
@@ -569,7 +569,7 @@ function rvNt(){if(ntAdd(sel,$('#rvn').value)){save();snd('add');render(1)}}
 const rvOk=(on,xp)=>{if(xp)D.xp=Math.max(0,D.xp+(on?xp:-xp));save();snd(on?'ok':'t');vibr();render(1)};
 function rvM(n){const d=day(sel);d.mood=d.mood==n?0:n;rvOk(d.mood)}
 function rvW(n){const d=day(sel),a=d.w;d.w=Math.min(24,Math.max(0,a+n));if(d.w!=a)rvOk(n>0,2)}
-function rvR(i){const d=day(sel);d.ml[i]=d.ml[i]?0:1;rvOk(d.ml[i],3)}
+function rvR(i){if(HRT){const d=day(sel);if(!d.ml[i]){d.ml[i]=1;D.xp+=3;save()}return refS(i,sel)}const d=day(sel);d.ml[i]=d.ml[i]?0:1;rvOk(d.ml[i],3)}
 function rvD(i){const x=doses(sel)[i];if(!x)return;const d=day(sel);d.md[x.k]=!d.md[x.k];rvOk(d.md[x.k],5)}
 function rvH(id){const d=day(sel);d.hr[id]=!d.hr[id];rvOk(d.hr[id],5)}
 function rvT(id){const t=D.tasks.find(x=>x.id==id);if(!t)return;t.x=t.x?0:1;if(t.x)t.dt=sel;else delete t.dt;rvOk(t.x,PR[t.p][2])}
